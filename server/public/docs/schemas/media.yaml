@@ -1,0 +1,39 @@
+Media:
+    type: object
+    properties:
+        id: { type: integer }
+        type_media: { type: string, enum: [IMAGE, VIDEO_EXTERNE] }
+        url_chemin: { type: string, description: Chemin du fichier (IMAGE) ou URL de la vidéo (VIDEO_EXTERNE) }
+        texte_alternatif: { type: string }
+        legende: { type: string, nullable: true }
+        credit: { type: string, nullable: true }
+        format_mime: { type: string, nullable: true, example: image/jpeg }
+        taille_octets: { type: integer, nullable: true }
+        visible_galerie: { type: boolean }
+        date_ajout: { type: string, format: date-time }
+MediaImageCreation:
+    type: object
+    required: [fichier, texte_alternatif]
+    properties:
+        fichier: { type: string, format: binary }
+        texte_alternatif: { type: string }
+        legende: { type: string }
+        credit: { type: string }
+        visible_galerie: { type: boolean, default: false }
+MediaVideoCreation:
+    type: object
+    required: [type_media, url, texte_alternatif]
+    properties:
+        type_media: { type: string, enum: [VIDEO_EXTERNE] }
+        url: { type: string, format: uri }
+        texte_alternatif: { type: string }
+        legende: { type: string, nullable: true }
+        credit: { type: string, nullable: true }
+        visible_galerie: { type: boolean, default: false }
+MediaModification:
+    type: object
+    properties:
+        texte_alternatif: { type: string }
+        legende: { type: string, nullable: true }
+        credit: { type: string, nullable: true }
+        visible_galerie: { type: boolean }

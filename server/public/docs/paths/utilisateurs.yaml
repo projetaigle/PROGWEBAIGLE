@@ -1,0 +1,133 @@
+collection:
+    get:
+        tags: [Utilisateurs]
+        summary: Lister les utilisateurs
+        description: Admin uniquement.
+        parameters:
+            - $ref: '../common/parameters.yaml#/Page'
+            - $ref: '../common/parameters.yaml#/Limite'
+            - { name: role, in: query, description: Code du rôle, schema: { type: string } }
+            - { name: actif, in: query, schema: { type: boolean } }
+            - { name: equipe_id, in: query, schema: { type: integer } }
+            - { name: q, in: query, description: "Recherche sur nom, prénom ou email", schema: { type: string } }
+        responses:
+            '200':
+                description: Liste paginée des utilisateurs
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                data:
+                                    type: array
+                                    items: { $ref: '../schemas/utilisateur.yaml#/Utilisateur' }
+                                meta: { $ref: '../schemas/commun.yaml#/Pagination' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+    post:
+        tags: [Utilisateurs]
+        summary: Créer un utilisateur
+        description: Admin uniquement. Les rôles peuvent être fournis via `role_ids`.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/utilisateur.yaml#/UtilisateurCreation' }
+        responses:
+            '201':
+                description: Utilisateur créé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/utilisateur.yaml#/Utilisateur' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Utilisateurs]
+        summary: Détail d'un utilisateur
+        description: Admin, l'utilisateur lui-même, ou un encadrant d'une de ses équipes.
+        responses:
+            '200':
+                description: Utilisateur trouvé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/utilisateur.yaml#/Utilisateur' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Utilisateurs]
+        summary: Modifier un utilisateur
+        description: Admin, ou l'utilisateur lui-même (hors champ `actif`).
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/utilisateur.yaml#/UtilisateurModification' }
+        responses:
+            '200':
+                description: Utilisateur modifié
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/utilisateur.yaml#/Utilisateur' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Utilisateurs]
+        summary: Supprimer un utilisateur
+        description: Admin uniquement.
+        responses:
+            '204': { description: Utilisateur supprimé }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+roles:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Utilisateurs]
+        summary: Rôles d'un utilisateur
+        description: Admin, ou l'utilisateur lui-même.
+        responses:
+            '200':
+                description: Rôles de l'utilisateur
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/role.yaml#/Role' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+role:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+        - $ref: '../common/parameters.yaml#/RoleId'
+    put:
+        tags: [Utilisateurs]
+        summary: Attribuer un rôle à un utilisateur
+        description: Admin uniquement. Opération idempotente (les rôles sont cumulables).
+        responses:
+            '204': { description: Rôle attribué }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    delete:
+        tags: [Utilisateurs]
+        summary: Retirer un rôle à un utilisateur
+        description: Admin uniquement.
+        responses:
+            '204': { description: Rôle retiré }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }

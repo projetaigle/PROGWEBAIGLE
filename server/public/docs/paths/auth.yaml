@@ -1,0 +1,42 @@
+login:
+    post:
+        tags: [Authentification]
+        summary: Se connecter
+        description: Retourne un JWT à envoyer ensuite dans l'en-tête `Authorization`.
+        security: []
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        required: [email, mot_de_passe]
+                        properties:
+                            email: { type: string, format: email }
+                            mot_de_passe: { type: string, format: password }
+        responses:
+            '200':
+                description: Authentification réussie
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                token: { type: string }
+            '401':
+                description: Identifiants incorrects ou compte inactif
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+
+me:
+    get:
+        tags: [Authentification]
+        summary: Profil de l'utilisateur connecté
+        responses:
+            '200':
+                description: Utilisateur connecté (avec ses rôles)
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/utilisateur.yaml#/Utilisateur' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }

@@ -1,0 +1,175 @@
+collection:
+    get:
+        tags: [Articles]
+        summary: Lister les articles
+        description: |
+            Public : uniquement les articles `PUBLIE`.
+            Rédacteur : les siens, tous statuts. Admin : tous.
+        security:
+            - {}
+            - bearerAuth: []
+        parameters:
+            - $ref: '../common/parameters.yaml#/Page'
+            - $ref: '../common/parameters.yaml#/Limite'
+            - { name: statut, in: query, description: Ignoré pour les visiteurs non connectés, schema: { type: string, enum: [BROUILLON, EN_ATTENTE, PUBLIE, ARCHIVE] } }
+            - { name: categorie_id, in: query, schema: { type: integer } }
+            - { name: auteur_id, in: query, schema: { type: integer } }
+            - { name: q, in: query, description: Recherche dans le titre et le résumé, schema: { type: string } }
+        responses:
+            '200':
+                description: Liste paginée des articles
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                data:
+                                    type: array
+                                    items: { $ref: '../schemas/article.yaml#/Article' }
+                                meta: { $ref: '../schemas/commun.yaml#/Pagination' }
+    post:
+        tags: [Articles]
+        summary: Créer un article
+        description: Rédacteur ou admin. L'article est créé au statut `BROUILLON`, l'auteur est l'utilisateur connecté.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/article.yaml#/ArticleCreation' }
+        responses:
+            '201':
+                description: Article créé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/article.yaml#/Article' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Articles]
+        summary: Détail d'un article
+        description: Public si `PUBLIE`, sinon auteur ou admin.
+        security:
+            - {}
+            - bearerAuth: []
+        responses:
+            '200':
+                description: Article trouvé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/article.yaml#/Article' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Articles]
+        summary: Modifier un article
+        description: Auteur (tant que l'article est `BROUILLON`) ou admin.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/article.yaml#/ArticleModification' }
+        responses:
+            '200':
+                description: Article modifié
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/article.yaml#/Article' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Articles]
+        summary: Supprimer un article
+        description: Auteur (tant que l'article est `BROUILLON`) ou admin.
+        responses:
+            '204': { description: Article supprimé }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+
+statut:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    put:
+        tags: [Articles]
+        summary: Changer le statut d'un article
+        description: |
+            Transitions autorisées :
+            - `BROUILLON` vers `EN_ATTENTE` : auteur (soumission)
+            - `EN_ATTENTE` vers `PUBLIE` : admin (renseigne le validateur, `date_validation` et `date_publication`)
+            - `EN_ATTENTE` vers `BROUILLON` : admin (renvoi en correction, `motif_correction` obligatoire)
+            - `PUBLIE` vers `ARCHIVE` : admin
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/article.yaml#/ArticleStatut' }
+        responses:
+            '200':
+                description: Statut modifié
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/article.yaml#/Article' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409':
+                description: Transition de statut non autorisée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+medias:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Articles]
+        summary: Médias illustrant un article
+        description: Public si l'article est `PUBLIE`, sinon auteur ou admin. Triés par `ordre`.
+        security:
+            - {}
+            - bearerAuth: []
+        responses:
+            '200':
+                description: Illustrations de l'article
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/article.yaml#/Illustration' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+media:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+        - $ref: '../common/parameters.yaml#/MediaId'
+    put:
+        tags: [Articles]
+        summary: Associer un média à un article
+        description: Auteur ou admin. Crée l'association ou met à jour `est_couverture` / `ordre`.
+        requestBody:
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/article.yaml#/IllustrationInput' }
+        responses:
+            '204': { description: Média associé }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    delete:
+        tags: [Articles]
+        summary: Dissocier un média d'un article
+        description: Auteur ou admin. Ne supprime pas le média lui-même.
+        responses:
+            '204': { description: Média dissocié }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }

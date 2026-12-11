@@ -1,0 +1,174 @@
+collection:
+    get:
+        tags: [Convocations]
+        summary: Lister les convocations
+        description: Joueuses, leurs convocations. Encadrants, celles de leurs équipes. Admin, toutes.
+        parameters:
+            - $ref: '../common/parameters.yaml#/Page'
+            - $ref: '../common/parameters.yaml#/Limite'
+            - { name: equipe_id, in: query, schema: { type: integer } }
+            - { name: type_evenement, in: query, schema: { type: string, enum: [ENTRAINEMENT, MATCH] } }
+            - { name: a_venir, in: query, description: Uniquement les événements à venir, schema: { type: boolean } }
+        responses:
+            '200':
+                description: Liste paginée des convocations
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                data:
+                                    type: array
+                                    items: { $ref: '../schemas/convocation.yaml#/Convocation' }
+                                meta: { $ref: '../schemas/commun.yaml#/Pagination' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+    post:
+        tags: [Convocations]
+        summary: Créer une convocation
+        description: |
+            Encadrant de l'équipe visée (ou admin). Le créateur est l'utilisateur connecté.
+            Les joueuses convoquées sont sélectionnées via `joueuse_ids` (membres de l'équipe). Crée une réponse `SANS_REPONSE` pour chacune et génère une notification `CONVOCATION`.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/convocation.yaml#/ConvocationCreation' }
+        responses:
+            '201':
+                description: Convocation créée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/convocation.yaml#/Convocation' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Convocations]
+        summary: Détail d'une convocation
+        description: Joueuses convoquées, encadrants de l'équipe, admin.
+        responses:
+            '200':
+                description: Convocation trouvée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/convocation.yaml#/Convocation' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Convocations]
+        summary: Modifier une convocation
+        description: Créateur, responsable de l'équipe ou admin. Génère une notification `MODIF` pour les joueuses convoquées. Si `joueuse_ids` change, les joueuses ajoutées sont convoquées (`SANS_REPONSE`), les retirées perdent leur réponse, et toutes sont notifiées.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/convocation.yaml#/ConvocationModification' }
+        responses:
+            '200':
+                description: Convocation modifiée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/convocation.yaml#/Convocation' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Convocations]
+        summary: Supprimer une convocation
+        description: Créateur, responsable de l'équipe ou admin.
+        responses:
+            '204': { description: Convocation supprimée }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+reponses:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Convocations]
+        summary: Réponses à une convocation
+        description: Encadrants de l'équipe et admin. Tableau de suivi, avec filtre possible par statut (ex. `SANS_REPONSE` pour voir qui est à relancer).
+        parameters:
+            - { name: statut_reponse, in: query, schema: { type: string, enum: [SANS_REPONSE, PRESENTE, ABSENTE, A_CONFIRMER] } }
+        responses:
+            '200':
+                description: Réponses de toutes les joueuses convoquées
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/convocation.yaml#/Reponse' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+reponse:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+        - $ref: '../common/parameters.yaml#/UtilisateurId'
+    get:
+        tags: [Convocations]
+        summary: Réponse d'une joueuse à une convocation
+        description: La joueuse concernée, encadrants de l'équipe, admin.
+        responses:
+            '200':
+                description: Réponse trouvée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/convocation.yaml#/Reponse' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    put:
+        tags: [Convocations]
+        summary: Répondre à une convocation
+        description: La joueuse concernée uniquement. La réponse est verrouillée après `date_limite_reponse`.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/convocation.yaml#/ReponseSaisie' }
+        responses:
+            '200':
+                description: Réponse enregistrée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/convocation.yaml#/Reponse' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409':
+                description: Date limite de réponse dépassée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+relances:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    post:
+        tags: [Convocations]
+        summary: Relancer les joueuses sans réponse
+        description: |
+            Encadrants de l'équipe et admin. Génère une notification `RELANCE` pour chaque joueuse
+            sans réponse, incrémente `nb_relances` et met à jour `date_derniere_relance`.
+        responses:
+            '201':
+                description: Relance envoyée
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                nb_destinataires: { type: integer, example: 4 }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
