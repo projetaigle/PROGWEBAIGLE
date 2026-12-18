@@ -73,6 +73,7 @@ jobs:
         if: steps.detect.outputs.present == 'true'
         with:
           php-version: '8.4'
+          extensions: mbstring, zip, openssl, pdo_pgsql, ctype, iconv
           tools: composer
 
       - name: Valider composer.json
