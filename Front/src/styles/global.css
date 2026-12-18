@@ -1,0 +1,251 @@
+/* =========================================================
+   Les Aiglonnes — styles globaux (d'après la charte graphique)
+   ========================================================= */
+
+:root {
+  /* Couleurs principales (nouvelle charte) */
+  --navy: #0b2a4a; /* bandeaux et navigation */
+  --navy-2: #123a63; /* survol des éléments bleu marine */
+  --blue-mid: #1d4a78;
+  --white: #ffffff; /* cartes et fonds clairs */
+  --gold: #d4a64a; /* boutons et accents (texte bleu marine dessus) */
+  --gold-dark: #bf9136; /* survol des boutons dorés */
+  --gold-text: #86651c; /* or foncé pour du TEXTE sur fond blanc (contraste 5,4:1) */
+
+  /* Rouge réservé aux erreurs, absences et corrections (plus utilisé comme accent) */
+  --coral: #d9534f;
+  --coral-dark: #b9403c;
+
+  /* Couleurs fonctionnelles */
+  --green: #16856a;
+  --orange: #c77724;
+  --grey: #677785;
+  --blue: #2770a8;
+
+  /* Neutres */
+  --text: #102235;
+  --muted: #647487;
+  --bg-light: #f2f6f9;
+  --line: #dfe6ec;
+  --input-line: #d8e0e7;
+
+  /* Typographies */
+  --font-title: 'Poppins', sans-serif;
+  --font-body: 'Montserrat', sans-serif;
+
+  /* Mise en page */
+  --container: min(1180px, 90%);
+  --radius: 4px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--white);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 3px;
+}
+
+.container {
+  width: var(--container);
+  margin-inline: auto;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--gold-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* ---------- Logo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--navy);
+}
+.logo__crest {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 42px;
+  background: var(--gold);
+  color: var(--navy);
+  font: 800 24px var(--font-title);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+}
+.logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.logo__text strong {
+  font: 800 20px var(--font-title);
+  text-transform: uppercase;
+}
+.logo__text small {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.logo--light {
+  color: var(--white);
+}
+.logo--light .logo__text small {
+  color: #9fb0c0;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.btn--primary {
+  background: var(--gold);
+  color: var(--navy);
+}
+.btn--primary:hover {
+  background: var(--gold-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(212, 166, 74, 0.35);
+}
+.btn--dark {
+  background: var(--navy);
+  color: var(--white);
+}
+.btn--dark:hover {
+  background: var(--navy-2);
+}
+.btn--light {
+  background: #edf2f5;
+  color: var(--text);
+}
+.btn--link {
+  min-height: auto;
+  padding: 0 0 4px;
+  background: none;
+  color: var(--gold-text);
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+}
+.btn--link:hover svg {
+  transform: translateX(3px);
+}
+.btn svg {
+  transition: transform 0.2s;
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge--green {
+  background: #e3f4ee;
+  color: var(--green);
+}
+.badge--coral {
+  background: #fde8e9;
+  color: var(--coral-dark);
+}
+.badge--orange {
+  background: #fbf0e2;
+  color: var(--orange);
+}
+.badge--grey {
+  background: #edf0f3;
+  color: var(--grey);
+}
+.badge--blue {
+  background: #e4eff8;
+  color: var(--blue);
+}
+
+/* ---------- Cartes ---------- */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+/* ---------- Formulaires ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #34495e;
+}
+.field__input {
+  padding: 12px 13px;
+  border: 1px solid var(--input-line);
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+}
+.field__input:focus {
+  outline: none;
+  border-color: var(--gold-text);
+  box-shadow: 0 0 0 3px rgba(212, 166, 74, 0.25);
+}

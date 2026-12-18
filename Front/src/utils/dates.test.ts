@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate } from './dates'
+import { addDays, formatDate, formatDateTime } from './dates'
 
 describe('formatDate', () => {
   it('formate une date ISO en français', () => {
@@ -12,5 +12,17 @@ describe('formatDate', () => {
 
   it('renvoie une chaîne vide pour une date invalide', () => {
     expect(formatDate('pas une date')).toBe('')
+  })
+})
+
+describe('formatDateTime', () => {
+  it("affiche l'heure de Paris", () => {
+    expect(formatDateTime('2026-12-18T17:45:00Z')).toBe('18 décembre 2026 à 18:45')
+  })
+})
+
+describe('addDays', () => {
+  it('renvoie une date au format AAAA-MM-JJ', () => {
+    expect(addDays(3)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })
