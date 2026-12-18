@@ -1,0 +1,14 @@
+Notification:
+    type: object
+    properties:
+        id: { type: integer }
+        type_notif: { type: string, enum: [CONVOCATION, MODIF, RELANCE] }
+        message: { type: string }
+        date_envoi: { type: string, format: date-time }
+        est_lu: { type: boolean }
+        convocation_id: { type: integer }
+NotificationModification:
+    type: object
+    required: [est_lu]
+    properties:
+        est_lu: { type: boolean }

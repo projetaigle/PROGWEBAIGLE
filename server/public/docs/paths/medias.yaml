@@ -1,0 +1,101 @@
+collection:
+    get:
+        tags: [Médias]
+        summary: Lister les médias
+        description: Public, uniquement les médias `visible_galerie`. Rédacteur ou admin, tous les médias.
+        security:
+            - {}
+            - bearerAuth: []
+        parameters:
+            - $ref: '../common/parameters.yaml#/Page'
+            - $ref: '../common/parameters.yaml#/Limite'
+            - { name: type_media, in: query, schema: { type: string, enum: [IMAGE, VIDEO_EXTERNE] } }
+            - { name: visible_galerie, in: query, description: Ignoré pour les visiteurs non connectés, schema: { type: boolean } }
+        responses:
+            '200':
+                description: Liste paginée des médias
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                data:
+                                    type: array
+                                    items: { $ref: '../schemas/media.yaml#/Media' }
+                                meta: { $ref: '../schemas/commun.yaml#/Pagination' }
+    post:
+        tags: [Médias]
+        summary: Ajouter un média
+        description: Rédacteur ou admin. Image en `multipart/form-data` (JPEG, PNG ou WebP, 5 Mo maximum, règle à ajuster), vidéo externe en JSON.
+        requestBody:
+            required: true
+            content:
+                multipart/form-data:
+                    schema: { $ref: '../schemas/media.yaml#/MediaImageCreation' }
+                application/json:
+                    schema: { $ref: '../schemas/media.yaml#/MediaVideoCreation' }
+        responses:
+            '201':
+                description: Média ajouté
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/media.yaml#/Media' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '413':
+                description: Fichier trop volumineux (5 Mo maximum)
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+            '415':
+                description: Format non autorisé (JPEG, PNG ou WebP uniquement)
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Médias]
+        summary: Détail d'un média
+        description: Public si `visible_galerie` ou utilisé par un article publié, sinon rédacteur ou admin.
+        security:
+            - {}
+            - bearerAuth: []
+        responses:
+            '200':
+                description: Média trouvé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/media.yaml#/Media' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Médias]
+        summary: Modifier les métadonnées d'un média
+        description: Rédacteur ou admin.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/media.yaml#/MediaModification' }
+        responses:
+            '200':
+                description: Média modifié
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/media.yaml#/Media' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Médias]
+        summary: Supprimer un média
+        description: Rédacteur ou admin. Le média est aussi retiré des articles qu'il illustre.
+        responses:
+            '204': { description: Média supprimé }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }

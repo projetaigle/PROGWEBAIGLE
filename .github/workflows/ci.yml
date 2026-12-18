@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  front:
+    name: Front - lint et tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Front
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Front/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Format (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Vérification des types (TypeScript)
+        run: npm run typecheck
+
+      - name: Tests (Vitest)
+        run: npm test
+
+      - name: Build (Vite)
+        run: npm run build
+
+  back:
+    name: Back - lint et tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+
+      # Le back (dossier server/) n'est pas encore sur toutes les branches :
+      # tant qu'il est absent, le job passe sans rien lancer.
+      - name: Détecter le back
+        id: detect
+        working-directory: .
+        run: |
+          if [ -f server/composer.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Pas de server/composer.json, vérifications du back ignorées."
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.detect.outputs.present == 'true'
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: Valider composer.json
+        if: steps.detect.outputs.present == 'true'
+        run: composer validate --no-check-publish
+
+      - name: Installer les dépendances
+        if: steps.detect.outputs.present == 'true'
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Format (PHP-CS-Fixer)
+        if: steps.detect.outputs.present == 'true'
+        run: vendor/bin/php-cs-fixer check --diff
+
+      - name: Analyse statique (PHPStan)
+        if: steps.detect.outputs.present == 'true'
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
+      - name: Lint de la syntaxe PHP
+        if: steps.detect.outputs.present == 'true'
+        run: find src -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Lint de la config Symfony (YAML et conteneur)
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          php bin/console lint:yaml config --parse-tags
+          php bin/console lint:container
+
+      - name: Tests (PHPUnit, si présents)
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          if [ -x vendor/bin/phpunit ]; then
+            vendor/bin/phpunit
+          else
+            echo "::notice::PHPUnit n'est pas encore installé dans server/, tests du back ignorés."
+          fi

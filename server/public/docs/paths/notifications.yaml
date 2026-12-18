@@ -1,0 +1,59 @@
+collection:
+    get:
+        tags: [Notifications]
+        summary: Mes notifications
+        description: Notifications de l'utilisateur connecté (il en est le destinataire). Les notifications sont générées par le système, on ne les crée pas via l'API.
+        parameters:
+            - $ref: '../common/parameters.yaml#/Page'
+            - $ref: '../common/parameters.yaml#/Limite'
+            - { name: est_lu, in: query, schema: { type: boolean } }
+            - { name: type_notif, in: query, schema: { type: string, enum: [CONVOCATION, MODIF, RELANCE] } }
+        responses:
+            '200':
+                description: Liste paginée des notifications
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                data:
+                                    type: array
+                                    items: { $ref: '../schemas/notification.yaml#/Notification' }
+                                meta: { $ref: '../schemas/commun.yaml#/Pagination' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Notifications]
+        summary: Détail d'une notification
+        description: Destinataire uniquement.
+        responses:
+            '200':
+                description: Notification trouvée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/notification.yaml#/Notification' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Notifications]
+        summary: Marquer une notification comme lue / non lue
+        description: Destinataire uniquement.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/notification.yaml#/NotificationModification' }
+        responses:
+            '200':
+                description: Notification mise à jour
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/notification.yaml#/Notification' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }

@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+    title: API Les Aiglonnes
+    version: 0.1.0
+    description: |
+        API REST du site public et de l'espace membre des Aiglonnes.
+
+        **Conventions**
+        - JSON partout (sauf upload d'image : `multipart/form-data`)
+        - Dates en ISO 8601 avec décalage horaire (ex. `2027-01-19T18:30:00+01:00`) ; fuseau du club : Europe/Paris
+        - Ressources au pluriel, identifiants numériques
+        - Listes paginées : `?page=1&limite=20`, réponse `{ data: [...], meta: {...} }`
+        - Authentification : JWT (`Authorization: Bearer <token>`), obtenu via `POST /api/auth/login`
+        - Routes publiques : sans authentification (certaines adaptent leur résultat si un token est fourni)
+
+        **Statut** : contrat en cours de rédaction, aucune route n'est encore implémentée.
+
+servers:
+    - url: http://localhost:8000
+
+security:
+    - bearerAuth: []
+
+tags:
+    - name: Authentification
+    - name: Rôles
+    - name: Utilisateurs
+    - name: Équipes
+    - name: Convocations
+    - name: Notifications
+    - name: Articles
+    - name: Catégories
+    - name: Médias
+
+paths:
+    /api/auth/login:
+        $ref: './paths/auth.yaml#/login'
+    /api/auth/me:
+        $ref: './paths/auth.yaml#/me'
+
+    /api/roles:
+        $ref: './paths/roles.yaml#/collection'
+    /api/roles/{id}:
+        $ref: './paths/roles.yaml#/item'
+
+    /api/utilisateurs:
+        $ref: './paths/utilisateurs.yaml#/collection'
+    /api/utilisateurs/{id}:
+        $ref: './paths/utilisateurs.yaml#/item'
+    /api/utilisateurs/{id}/roles:
+        $ref: './paths/utilisateurs.yaml#/roles'
+    /api/utilisateurs/{id}/roles/{roleId}:
+        $ref: './paths/utilisateurs.yaml#/role'
+
+    /api/equipes:
+        $ref: './paths/equipes.yaml#/collection'
+    /api/equipes/{id}:
+        $ref: './paths/equipes.yaml#/item'
+    /api/equipes/{id}/joueuses:
+        $ref: './paths/equipes.yaml#/joueuses'
+    /api/equipes/{id}/joueuses/{utilisateurId}:
+        $ref: './paths/equipes.yaml#/joueuse'
+    /api/equipes/{id}/encadrants:
+        $ref: './paths/equipes.yaml#/encadrants'
+    /api/equipes/{id}/encadrants/{utilisateurId}:
+        $ref: './paths/equipes.yaml#/encadrant'
+
+    /api/convocations:
+        $ref: './paths/convocations.yaml#/collection'
+    /api/convocations/{id}:
+        $ref: './paths/convocations.yaml#/item'
+    /api/convocations/{id}/reponses:
+        $ref: './paths/convocations.yaml#/reponses'
+    /api/convocations/{id}/reponses/{utilisateurId}:
+        $ref: './paths/convocations.yaml#/reponse'
+    /api/convocations/{id}/relances:
+        $ref: './paths/convocations.yaml#/relances'
+
+    /api/notifications:
+        $ref: './paths/notifications.yaml#/collection'
+    /api/notifications/{id}:
+        $ref: './paths/notifications.yaml#/item'
+
+    /api/articles:
+        $ref: './paths/articles.yaml#/collection'
+    /api/articles/{id}:
+        $ref: './paths/articles.yaml#/item'
+    /api/articles/{id}/statut:
+        $ref: './paths/articles.yaml#/statut'
+    /api/articles/{id}/medias:
+        $ref: './paths/articles.yaml#/medias'
+    /api/articles/{id}/medias/{mediaId}:
+        $ref: './paths/articles.yaml#/media'
+
+    /api/categories-articles:
+        $ref: './paths/categories-articles.yaml#/collection'
+    /api/categories-articles/{id}:
+        $ref: './paths/categories-articles.yaml#/item'
+
+    /api/medias:
+        $ref: './paths/medias.yaml#/collection'
+    /api/medias/{id}:
+        $ref: './paths/medias.yaml#/item'
+
+components:
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT

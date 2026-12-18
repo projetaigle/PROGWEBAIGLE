@@ -1,0 +1,177 @@
+collection:
+    get:
+        tags: [Équipes]
+        summary: Lister les équipes
+        description: Admin, toutes les équipes. Autres rôles, uniquement les équipes dont l'utilisateur est membre ou encadrant. Non public.
+        parameters:
+            - $ref: '../common/parameters.yaml#/Page'
+            - $ref: '../common/parameters.yaml#/Limite'
+            - { name: saison, in: query, schema: { type: string } }
+            - { name: actif, in: query, schema: { type: boolean } }
+            - { name: utilisateur_id, in: query, description: Équipes où cet utilisateur est joueuse ou encadrant, schema: { type: integer } }
+        responses:
+            '200':
+                description: Liste paginée des équipes
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                data:
+                                    type: array
+                                    items: { $ref: '../schemas/equipe.yaml#/Equipe' }
+                                meta: { $ref: '../schemas/commun.yaml#/Pagination' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+    post:
+        tags: [Équipes]
+        summary: Créer une équipe
+        description: Admin uniquement.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/equipe.yaml#/EquipeCreation' }
+        responses:
+            '201':
+                description: Équipe créée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/equipe.yaml#/Equipe' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Équipes]
+        summary: Détail d'une équipe
+        description: Admin, joueuses et encadrants de l'équipe.
+        responses:
+            '200':
+                description: Équipe trouvée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/equipe.yaml#/Equipe' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Équipes]
+        summary: Modifier une équipe
+        description: Admin, ou responsable de l'équipe.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/equipe.yaml#/EquipeModification' }
+        responses:
+            '200':
+                description: Équipe modifiée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/equipe.yaml#/Equipe' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Équipes]
+        summary: Supprimer une équipe
+        description: Admin uniquement.
+        responses:
+            '204': { description: Équipe supprimée }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+
+joueuses:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Équipes]
+        summary: Joueuses d'une équipe
+        description: Admin et encadrants de l'équipe.
+        responses:
+            '200':
+                description: Joueuses de l'équipe
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/utilisateur.yaml#/Utilisateur' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+joueuse:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+        - $ref: '../common/parameters.yaml#/UtilisateurId'
+    put:
+        tags: [Équipes]
+        summary: Ajouter une joueuse à l'équipe
+        description: Admin, ou responsable de l'équipe. Une joueuse appartient à une seule équipe.
+        responses:
+            '204': { description: Joueuse ajoutée }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+    delete:
+        tags: [Équipes]
+        summary: Retirer une joueuse de l'équipe
+        description: Admin, ou responsable de l'équipe.
+        responses:
+            '204': { description: Joueuse retirée }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+encadrants:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Équipes]
+        summary: Encadrants d'une équipe
+        description: Admin, joueuses et encadrants de l'équipe.
+        responses:
+            '200':
+                description: Encadrants de l'équipe (éducateurs / responsables)
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/equipe.yaml#/Encadrant' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+
+encadrant:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+        - $ref: '../common/parameters.yaml#/UtilisateurId'
+    put:
+        tags: [Équipes]
+        summary: Ajouter ou modifier un encadrant de l'équipe
+        description: Admin uniquement. Un encadrant peut gérer plusieurs équipes.
+        requestBody:
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/equipe.yaml#/EncadrantInput' }
+        responses:
+            '204': { description: Encadrant ajouté ou mis à jour }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    delete:
+        tags: [Équipes]
+        summary: Retirer un encadrant de l'équipe
+        description: Admin uniquement.
+        responses:
+            '204': { description: Encadrant retiré }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }

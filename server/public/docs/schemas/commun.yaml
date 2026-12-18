@@ -1,0 +1,19 @@
+Erreur:
+    type: object
+    required: [message]
+    properties:
+        message: { type: string, example: Ressource introuvable }
+        violations:
+            type: array
+            description: Détail des champs invalides (erreurs 422)
+            items:
+                type: object
+                properties:
+                    champ: { type: string, example: email }
+                    message: { type: string, example: Cette valeur n'est pas une adresse email valide }
+Pagination:
+    type: object
+    properties:
+        page: { type: integer, example: 1 }
+        limite: { type: integer, example: 20 }
+        total: { type: integer, example: 134 }

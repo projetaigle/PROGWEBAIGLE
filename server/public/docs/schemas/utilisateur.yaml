@@ -1,0 +1,35 @@
+Utilisateur:
+    type: object
+    properties:
+        id: { type: integer, example: 1 }
+        email: { type: string, format: email }
+        prenom: { type: string }
+        nom: { type: string }
+        telephone: { type: string, nullable: true }
+        actif: { type: boolean }
+        date_creation: { type: string, format: date-time }
+        roles:
+            type: array
+            items: { $ref: './role.yaml#/Role' }
+UtilisateurCreation:
+    type: object
+    required: [email, mot_de_passe, prenom, nom]
+    properties:
+        email: { type: string, format: email }
+        mot_de_passe: { type: string, format: password }
+        prenom: { type: string }
+        nom: { type: string }
+        telephone: { type: string, nullable: true }
+        actif: { type: boolean, default: true }
+        role_ids:
+            type: array
+            items: { type: integer }
+UtilisateurModification:
+    type: object
+    properties:
+        email: { type: string, format: email }
+        mot_de_passe: { type: string, format: password }
+        prenom: { type: string }
+        nom: { type: string }
+        telephone: { type: string, nullable: true }
+        actif: { type: boolean, description: Modifiable par un admin uniquement }

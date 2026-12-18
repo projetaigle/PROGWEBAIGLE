@@ -1,0 +1,36 @@
+Equipe:
+    type: object
+    properties:
+        id: { type: integer }
+        nom: { type: string, example: Aiglonnes U15 }
+        categorie: { type: string, example: U15 }
+        description: { type: string, nullable: true }
+        saison: { type: string, example: 2026-2027 }
+        actif: { type: boolean }
+EquipeCreation:
+    type: object
+    required: [nom, categorie, saison]
+    properties:
+        nom: { type: string }
+        categorie: { type: string }
+        description: { type: string, nullable: true }
+        saison: { type: string }
+        actif: { type: boolean, default: true }
+EquipeModification:
+    type: object
+    properties:
+        nom: { type: string }
+        categorie: { type: string }
+        description: { type: string, nullable: true }
+        saison: { type: string }
+        actif: { type: boolean }
+Encadrant:
+    allOf:
+        - $ref: './utilisateur.yaml#/Utilisateur'
+        - type: object
+            properties:
+                est_responsable: { type: boolean }
+EncadrantInput:
+    type: object
+    properties:
+        est_responsable: { type: boolean, default: false }

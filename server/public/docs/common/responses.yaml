@@ -1,0 +1,25 @@
+NonAuthentifie:
+    description: Token absent, invalide ou expiré
+    content:
+        application/json:
+            schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+Interdit:
+    description: Droits insuffisants, ou ressource hors de votre périmètre (ex. équipe dont vous n'êtes pas membre)
+    content:
+        application/json:
+            schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+Introuvable:
+    description: Ressource introuvable
+    content:
+        application/json:
+            schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+Conflit:
+    description: Conflit avec l'état actuel (doublon, règle métier non respectée)
+    content:
+        application/json:
+            schema: { $ref: '../schemas/commun.yaml#/Erreur' }
+Invalide:
+    description: Données invalides
+    content:
+        application/json:
+            schema: { $ref: '../schemas/commun.yaml#/Erreur' }

@@ -1,0 +1,79 @@
+collection:
+    get:
+        tags: [Catégories]
+        summary: Lister les catégories d'articles
+        description: Public.
+        security: []
+        responses:
+            '200':
+                description: Liste des catégories
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/categorie-article.yaml#/CategorieArticle' }
+    post:
+        tags: [Catégories]
+        summary: Créer une catégorie
+        description: Admin uniquement.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/categorie-article.yaml#/CategorieArticleInput' }
+        responses:
+            '201':
+                description: Catégorie créée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/categorie-article.yaml#/CategorieArticle' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Catégories]
+        summary: Détail d'une catégorie
+        description: Public.
+        security: []
+        responses:
+            '200':
+                description: Catégorie trouvée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/categorie-article.yaml#/CategorieArticle' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Catégories]
+        summary: Modifier une catégorie
+        description: Admin uniquement.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/categorie-article.yaml#/CategorieArticleInput' }
+        responses:
+            '200':
+                description: Catégorie modifiée
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/categorie-article.yaml#/CategorieArticle' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Catégories]
+        summary: Supprimer une catégorie
+        description: Admin uniquement. Refusé si des articles y sont rattachés.
+        responses:
+            '204': { description: Catégorie supprimée }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }

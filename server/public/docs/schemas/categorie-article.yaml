@@ -1,0 +1,12 @@
+CategorieArticle:
+    type: object
+    properties:
+        id: { type: integer }
+        nom: { type: string, example: Actualités du club }
+        slug: { type: string, example: actualites-du-club }
+CategorieArticleInput:
+    type: object
+    required: [nom, slug]
+    properties:
+        nom: { type: string }
+        slug: { type: string }
