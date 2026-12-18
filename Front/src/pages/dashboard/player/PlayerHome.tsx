@@ -1,184 +1,110 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
-import Button from '../../../components/common/Button'
-import Card from '../../../components/common/Card'
-import Modal from '../../../components/common/Modal'
-import Alert from '../../../components/common/Alert'
-import { useToast } from '../../../components/common/useToast'
-import StatusBadge from '../../../components/common/StatusBadge'
 import Icon from '../../../components/common/Icon'
-import PlayerBottomNav from './PlayerBottomNav'
-import ResponseChoices from './ResponseChoices'
-import { currentPlayer } from '../../../data/playerData'
-import {
-  getMyConvocations,
-  isUpcoming,
-  isDeadlinePassed,
-  respondToConvocation,
-} from '../../../services/playerService'
-import { formatDate, formatLongDate } from '../../../utils/dates'
-import type { ConvocationResponse } from '../../../types/convocation'
+import { clubNotice, currentPlayer } from '../../../data/playerData'
+import { getMyConvocations, isUpcoming, isDeadlinePassed } from '../../../services/playerService'
+import { formatDayMonth, formatShortDateTime } from '../../../utils/dates'
+import type { Convocation } from '../../../types/convocation'
 import '../../../styles/espaces.css'
 
-// A36 — Accueil de la joueuse
-export default function PlayerHome() {
-  const [convocations, setConvocations] = useState(getMyConvocations)
-  const [absentOpen, setAbsentOpen] = useState(false)
-  const [reason, setReason] = useState('')
-  const [toast, showToast] = useToast()
+// Texte du badge en haut à gauche de la grande bannière
+function calloutBadge(c: Convocation): string {
+  const waiting = c.response === 'Sans réponse' && !isDeadlinePassed(c)
+  if (c.modified && waiting) return 'Modifiée · réponse attendue'
+  if (waiting) return 'Réponse attendue'
+  if (c.modified) return 'Modifiée'
+  return `Votre réponse : ${c.response}`
+}
 
-  const upcoming = convocations.filter(isUpcoming)
+// A36 — Accueil de la joueuse (maquette Figma)
+export default function PlayerHome() {
+  const upcoming = getMyConvocations().filter(isUpcoming)
   const next = upcoming[0]
   const others = upcoming.slice(1, 4)
-  const pending = upcoming.filter(
-    (c) => c.response === 'Sans réponse' && !isDeadlinePassed(c),
-  ).length
-
-  function answer(response: ConvocationResponse, comment = '') {
-    if (!next) return
-    respondToConvocation(next.id, response, comment)
-    setConvocations(getMyConvocations())
-    showToast(`Réponse enregistrée : ${response}`)
-  }
-
-  function onChoose(response: ConvocationResponse) {
-    if (!next) return
-    // Pour une absence, on propose d'indiquer la raison à l'éducatrice
-    if (response === 'Absente') {
-      setReason(next.comment ?? '')
-      setAbsentOpen(true)
-    } else {
-      answer(response, next.comment) // on garde le commentaire déjà écrit
-    }
-  }
-
-  function confirmAbsent() {
-    answer('Absente', reason.trim())
-    setAbsentOpen(false)
-  }
+  const pending = upcoming.some((c) => c.response === 'Sans réponse' && !isDeadlinePassed(c))
 
   return (
-    <div className="dash-page player-page">
+    <div className="dash-page">
       <header className="dash-head">
         <div>
-          <span className="eyebrow">
-            {currentPlayer.team} · n° {currentPlayer.number}
-          </span>
-          <h1>Bonjour {currentPlayer.firstName}</h1>
+          <span className="eyebrow">Espace joueuse</span>
+          <h1>Bonjour, {currentPlayer.firstName}.</h1>
           <p>
-            {pending > 0
+            {pending
               ? 'Une nouvelle convocation vous attend.'
               : 'Vous êtes à jour dans vos réponses.'}
           </p>
         </div>
       </header>
 
-      {pending > 1 && (
-        <Alert variant="warning">
-          {pending} convocations attendent votre réponse.{' '}
-          <Link to="/joueuse/convocations">Les voir</Link>
-        </Alert>
-      )}
-
       {next ? (
-        <section className="player-callout" aria-labelledby="next-title">
-          <div className="player-callout__top">
-            <span className="eyebrow">Prochaine convocation</span>
-            <StatusBadge status={next.type} />
+        <section className="hero-callout" aria-labelledby="next-title">
+          <div className="hero-callout__top">
+            <span className="hero-callout__badge">{calloutBadge(next)}</span>
+            {!isDeadlinePassed(next) && (
+              <small>Avant {formatShortDateTime(next.deadline, next.deadlineTime)}</small>
+            )}
           </div>
-          <h2 id="next-title">{next.title}</h2>
-          <ul className="event-meta">
+
+          <span className="eyebrow">
+            {next.competition ?? next.type} · {next.team}
+          </span>
+          <h2 id="next-title">{next.title.replace(' — ', ' vs ')}</h2>
+          <ul className="hero-callout__meta">
             <li>
-              <Icon name="calendar" /> {formatLongDate(next.date)}
+              <Icon name="calendar" size={18} /> {formatShortDateTime(next.date, next.time)}
             </li>
             <li>
-              <Icon name="clock" /> Coup d'envoi {next.time.replace(':', ' h ')} · RDV{' '}
-              {next.meetTime.replace(':', ' h ')}
-            </li>
-            <li>
-              <Icon name="pin" /> {next.place}
+              <Icon name="pin" size={18} /> {next.place}
             </li>
           </ul>
 
-          {isDeadlinePassed(next) ? (
-            <p className="callout-note">
-              La date limite de réponse est dépassée. Votre réponse :{' '}
-              <strong>{next.response}</strong>.
-            </p>
-          ) : (
-            <>
-              <p className="callout-note">
-                {next.response === 'Sans réponse'
-                  ? `Répondez avant le ${formatDate(next.deadline)}.`
-                  : `Votre réponse : ${next.response}. Vous pouvez la modifier jusqu'au ${formatDate(next.deadline)}.`}
-              </p>
-              <ResponseChoices value={next.response} onChange={onChoose} dark />
-            </>
-          )}
-
-          <Link className="callout-link" to={`/joueuse/convocations/${next.id}`}>
-            Voir le détail <Icon name="arrow" size={16} />
+          <Link className="btn btn--primary btn--lg" to={`/joueuse/convocations/${next.id}`}>
+            {next.response === 'Sans réponse' && !isDeadlinePassed(next)
+              ? 'Répondre à la convocation'
+              : 'Voir la convocation'}{' '}
+            <Icon name="arrow" size={18} />
           </Link>
         </section>
       ) : (
-        <Card className="empty-card">
+        <section className="card empty-card">
           <Icon name="calendar" size={28} />
           <p>Aucune convocation à venir pour le moment.</p>
-        </Card>
+        </section>
       )}
 
-      {others.length > 0 && (
-        <Card className="panel">
+      <div className="player-grid">
+        <section className="card panel--flush">
           <div className="panel__head">
-            <h2>Ensuite</h2>
-            <Button variant="link" to="/joueuse/convocations">
-              Toutes mes convocations <Icon name="arrow" />
-            </Button>
+            <h2>À venir</h2>
           </div>
-          <ul className="row-list">
-            {others.map((c) => (
-              <li key={c.id}>
-                <Link to={`/joueuse/convocations/${c.id}`} className="row-link">
-                  <strong>{c.title}</strong>
-                  <small>
-                    {formatLongDate(c.date)} · {c.time.replace(':', ' h ')}
-                  </small>
-                </Link>
-                <StatusBadge status={c.response} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+          {others.length === 0 ? (
+            <p className="empty">Rien d'autre de prévu pour l'instant.</p>
+          ) : (
+            <ul className="upcoming-list">
+              {others.map((c) => (
+                <li key={c.id}>
+                  <Link to={`/joueuse/convocations/${c.id}`} className="upcoming-row">
+                    <span className="upcoming-row__day">{formatDayMonth(c.date)}</span>
+                    <span className="upcoming-row__text">
+                      <strong>{c.title}</strong>
+                      <small>{formatShortDateTime(c.date, c.time)}</small>
+                    </span>
+                    <Icon name="chevron" size={20} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <Modal
-        open={absentOpen}
-        title="Vous serez absente"
-        onClose={() => setAbsentOpen(false)}
-        actions={
-          <>
-            <Button variant="light" onClick={() => setAbsentOpen(false)}>
-              Annuler
-            </Button>
-            <Button onClick={confirmAbsent}>Confirmer ma réponse</Button>
-          </>
-        }
-      >
-        <label className="field">
-          <span className="field__label">Raison (facultatif)</span>
-          <textarea
-            className="field__input"
-            rows={3}
-            maxLength={200}
-            value={reason}
-            placeholder="Ex. : blessure, examen, déplacement…"
-            onChange={(e) => setReason(e.target.value)}
-          />
-        </label>
-      </Modal>
-
-      {toast}
-      <PlayerBottomNav />
+        <aside className="notice">
+          <Icon name="bell" size={20} />
+          <div>
+            <strong>Information importante</strong>
+            <p>{clubNotice}</p>
+          </div>
+        </aside>
+      </div>
     </div>
   )
 }

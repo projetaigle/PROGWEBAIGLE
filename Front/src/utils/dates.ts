@@ -72,3 +72,33 @@ export function addDays(n: number): string {
   d.setDate(d.getDate() + n)
   return toISODate(d)
 }
+
+// Abréviations utilisées par la maquette (Intl donnerait "janv." au lieu de "jan.")
+const SHORT_DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']
+const SHORT_MONTHS = [
+  'jan.',
+  'fév.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+]
+
+// ("2026-12-19", "15:00") -> "sam. 19/12/2026 à 15h00"
+export function formatShortDateTime(isoDate: string, time: string): string {
+  const date = parse(isoDate)
+  const [y, m, d] = isoDate.split('-')
+  return `${SHORT_DAYS[date.getDay()]} ${d}/${m}/${y} à ${time.replace(':', 'h')}`
+}
+
+// "2027-01-06" -> "06 jan."
+export function formatDayMonth(isoDate: string): string {
+  const [, m, d] = isoDate.split('-')
+  return `${d} ${SHORT_MONTHS[Number(m) - 1]}`
+}

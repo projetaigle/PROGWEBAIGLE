@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import { Container, Typography } from '@mui/material'
 
 // Espace rédactrice (Nour)
@@ -8,21 +8,10 @@ import MyArticles from './pages/dashboard/editor/MyArticles'
 import ArticleEditor from './pages/dashboard/editor/ArticleEditor'
 import ArticlePreview from './pages/dashboard/editor/ArticlePreview'
 // Espace joueuse (Nour)
+import PlayerLayout from './pages/dashboard/player/PlayerLayout'
 import PlayerHome from './pages/dashboard/player/PlayerHome'
 import MyConvocations from './pages/dashboard/player/MyConvocations'
 import ConvocationDetail from './pages/dashboard/player/ConvocationDetail'
-
-// TEMPORAIRE : cadre simple pour l'espace joueuse, en attendant
-// DashboardLayout + ProtectedRoute (Kaoutar).
-function TempPlayerLayout() {
-  return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-light)' }}>
-      <div className="container">
-        <Outlet />
-      </div>
-    </div>
-  )
-}
 
 export default function App() {
   return (
@@ -36,10 +25,16 @@ export default function App() {
         <Route path="/redactrice/articles/:id/apercu" element={<ArticlePreview />} />
       </Route>
 
-      <Route element={<TempPlayerLayout />}>
+      {/* Espace joueuse : même cadre que la rédactrice (maquette Figma) */}
+      <Route element={<PlayerLayout />}>
         <Route path="/joueuse" element={<PlayerHome />} />
         <Route path="/joueuse/convocations" element={<MyConvocations />} />
         <Route path="/joueuse/convocations/:id" element={<ConvocationDetail />} />
+        {/* TEMPORAIRE : en attendant la page Profil commune */}
+        <Route
+          path="/joueuse/profil"
+          element={<p className="empty">La page profil arrive bientôt.</p>}
+        />
       </Route>
 
       <Route

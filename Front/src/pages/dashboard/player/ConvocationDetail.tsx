@@ -6,7 +6,6 @@ import Alert from '../../../components/common/Alert'
 import { useToast } from '../../../components/common/useToast'
 import StatusBadge from '../../../components/common/StatusBadge'
 import Icon from '../../../components/common/Icon'
-import PlayerBottomNav from './PlayerBottomNav'
 import ResponseChoices from './ResponseChoices'
 import {
   getConvocation,
@@ -32,14 +31,13 @@ export default function ConvocationDetail() {
 
   if (!convocation) {
     return (
-      <div className="dash-page player-page">
+      <div className="dash-page">
         <Alert variant="error" title="Convocation introuvable">
           Cette convocation n'existe pas.
         </Alert>
         <Button variant="light" to="/joueuse/convocations">
           <Icon name="back" /> Mes convocations
         </Button>
-        <PlayerBottomNav />
       </div>
     )
   }
@@ -60,7 +58,7 @@ export default function ConvocationDetail() {
   }
 
   return (
-    <div className="dash-page player-page">
+    <div className="dash-page">
       <Button variant="link" to="/joueuse/convocations" className="back-btn">
         <Icon name="back" size={16} /> Mes convocations
       </Button>
@@ -173,7 +171,6 @@ export default function ConvocationDetail() {
       </div>
 
       {toast}
-      <PlayerBottomNav />
     </div>
   )
 }

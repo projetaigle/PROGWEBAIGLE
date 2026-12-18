@@ -15,6 +15,9 @@ export interface Convocation {
   place: string
   address: string
   deadline: string // date limite de réponse "AAAA-MM-JJ"
+  deadlineTime: string // heure limite de réponse "HH:MM"
+  competition?: string // "Championnat", "Coupe"… (matchs uniquement)
+  modified?: boolean // l'éducatrice a modifié la convocation après l'envoi
   coach: string
   notes: string
   response: ConvocationResponse

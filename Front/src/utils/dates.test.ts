@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatDate, formatDateTime } from './dates'
+import { addDays, formatDate, formatDateTime, formatDayMonth, formatShortDateTime } from './dates'
 
 describe('formatDate', () => {
   it('formate une date ISO en français', () => {
@@ -24,5 +24,17 @@ describe('formatDateTime', () => {
 describe('addDays', () => {
   it('renvoie une date au format AAAA-MM-JJ', () => {
     expect(addDays(3)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})
+
+describe('formatShortDateTime', () => {
+  it("affiche le jour abrégé, la date et l'heure", () => {
+    expect(formatShortDateTime('2026-12-19', '15:00')).toBe('sam. 19/12/2026 à 15h00')
+  })
+})
+
+describe('formatDayMonth', () => {
+  it('affiche le jour sur deux chiffres et le mois abrégé', () => {
+    expect(formatDayMonth('2027-01-06')).toBe('06 jan.')
   })
 })

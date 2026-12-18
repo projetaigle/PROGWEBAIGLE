@@ -41,6 +41,14 @@ export function isDeadlinePassed(convocation: Convocation): boolean {
   return todayISO() > convocation.deadline
 }
 
+// Statut affiché dans le tableau : une convocation passée est « Clôturée »,
+// sinon on affiche la réponse de la joueuse.
+export type ConvocationStatus = ConvocationResponse | 'Clôturée'
+
+export function getStatus(convocation: Convocation): ConvocationStatus {
+  return isUpcoming(convocation) ? convocation.response : 'Clôturée'
+}
+
 export function respondToConvocation(
   id: number,
   response: ConvocationResponse,

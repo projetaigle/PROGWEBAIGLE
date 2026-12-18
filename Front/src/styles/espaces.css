@@ -463,92 +463,254 @@ select.field__input {
 /* =========================================================
    Espace joueuse (pensé d'abord pour le téléphone)
    ========================================================= */
-.player-page {
-  max-width: 820px;
+.player-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
-/* Navigation : barre en haut sur ordinateur, fixée en bas sur téléphone */
-.player-nav {
-  order: -1;
-  display: flex;
-  gap: 6px;
-  padding: 6px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  align-self: flex-start;
-}
-.player-nav a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-}
-.player-nav a.active {
-  background: var(--navy);
-  color: var(--white);
-}
-
-/* Grande carte « prochaine convocation » */
-.player-callout {
+/* Grande bannière « prochaine convocation » (photo + dégradé bleu marine) */
+.hero-callout {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 32px;
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--navy) 0%, var(--blue-mid) 100%);
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 390px;
+  padding: 40px;
   color: var(--white);
+  background:
+    linear-gradient(90deg, rgba(11, 42, 74, 0.98) 0%, rgba(11, 42, 74, 0.35) 100%),
+    url('/assets/aiglonnes-hero.png') center 40% / cover;
 }
-.player-callout__top {
+.hero-callout__top {
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  margin-bottom: auto; /* pousse le reste du contenu vers le bas */
+  padding-bottom: 32px;
 }
-.player-callout__top .eyebrow {
-  margin: 0;
-  color: var(--gold); /* fond bleu marine : or clair */
+.hero-callout__badge {
+  padding: 7px 10px;
+  background: #fbf3e1;
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.player-callout h2 {
-  font-size: clamp(38px, 5vw, 54px);
+.hero-callout__top small {
+  color: #d5dfe7;
+  font-size: 11px;
 }
-.event-meta {
+.hero-callout .eyebrow {
+  color: var(--gold); /* or clair : lisible sur le bleu marine */
+}
+.hero-callout h2 {
+  max-width: 13ch; /* « Les Aiglonnes / vs FC Horizon » sur deux lignes */
+  font-size: clamp(36px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1;
+}
+.hero-callout__meta {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 24px;
-  color: #c3d0da;
-  font-size: 14px;
+  gap: 8px 28px;
+  margin: 10px 0 30px;
+  font-size: 12px;
 }
-.event-meta li {
+.hero-callout__meta li {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.event-meta li:first-child {
-  text-transform: capitalize;
+
+/* Liste « À venir » */
+.upcoming-list {
+  list-style: none;
 }
-.event-meta svg {
-  color: var(--gold);
+.upcoming-list li + li {
+  border-top: 1px solid var(--line);
 }
-.callout-note {
-  font-size: 13px;
-  color: #c3d0da;
-}
-.callout-link {
-  display: inline-flex;
+.upcoming-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 20px;
   align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  font-size: 13px;
-  font-weight: 700;
-  border-bottom: 1px solid currentColor;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 20px;
+  transition: background 0.2s;
 }
-.callout-link:hover {
-  color: var(--gold);
+.upcoming-row:hover {
+  background: var(--bg-light);
+}
+.upcoming-row__day {
+  color: var(--gold-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.upcoming-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.upcoming-row__text strong {
+  font-size: 13px;
+}
+.upcoming-row__text small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Encadré « Information importante » */
+.notice {
+  display: flex;
+  gap: 14px;
+  padding: 24px;
+  background: #fff4e5;
+  border: 1px solid #f0d9b8;
+  color: var(--orange);
+}
+.notice strong {
+  font-size: 13px;
+}
+.notice p {
+  margin-top: 4px;
+  color: #8c6b43;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Barre de recherche et filtres de « Mes convocations » */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.filter-bar .search {
+  flex: 0 1 300px;
+}
+.filter-select {
+  padding: 10px 12px;
+  border: 1px solid var(--input-line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+.filter-select:focus {
+  outline: none;
+  border-color: var(--gold-text);
+}
+
+/* Tableau des convocations : toute la ligne est cliquable */
+.call-table {
+  min-width: 900px;
+}
+.call-table tbody tr {
+  position: relative;
+  transition: background 0.2s;
+}
+.call-table tbody tr:hover {
+  background: #fbfcfd;
+}
+.call-table td {
+  padding: 18px 16px;
+  color: #566879;
+  font-size: 13px;
+}
+.call-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.call-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  background: #e4eff8;
+  color: var(--blue);
+}
+.call-icon--match {
+  background: #f7efdc;
+  color: var(--gold-text);
+}
+.call-link {
+  font-weight: 700;
+  color: var(--text);
+}
+.call-link::after {
+  content: '';
+  position: absolute;
+  inset: 0; /* étend le lien sur toute la ligne */
+}
+.call-title small,
+.cell-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #95a1ac;
+  font-size: 11px;
+}
+.cell-main {
+  display: block;
+  color: var(--text);
+}
+.cell-deadline {
+  color: var(--blue) !important;
+}
+.tag {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #f7efdc;
+  color: var(--gold-text);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pill--green {
+  background: #e3f4ee;
+  color: var(--green);
+}
+.pill--coral {
+  background: #fde8e9;
+  color: var(--coral-dark);
+}
+.pill--orange {
+  background: #fbf0e2;
+  color: var(--orange);
+}
+.pill--blue {
+  background: #e4eff8;
+  color: var(--blue);
+}
+.pill--grey {
+  background: #edf0f3;
+  color: var(--grey);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .empty-card {
   display: flex;
@@ -621,70 +783,6 @@ select.field__input {
 }
 .answer-grid--dark .answer:not(.is-selected):hover {
   border-color: var(--white);
-}
-
-/* Liste des convocations */
-.convocation-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.convocation-card {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 16px 20px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--line);
-  border-radius: var(--radius);
-}
-.convocation-card:hover {
-  border-color: var(--gold-text);
-}
-.convocation-card.is-waiting {
-  border-left-color: var(--orange);
-}
-.date-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 56px;
-  line-height: 1.1;
-  color: var(--navy);
-}
-.date-block strong {
-  font: 800 34px var(--font-title);
-}
-.date-block small {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.convocation-card__info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-}
-.convocation-card__info strong {
-  font-size: 15px;
-}
-.convocation-card__info small {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.convocation-card__info .deadline {
-  color: var(--orange);
-  font-weight: 700;
 }
 
 /* Détail d'une convocation */
@@ -784,38 +882,7 @@ select.field__input {
     flex-wrap: wrap;
   }
 
-  /* Espace joueuse sur téléphone */
-  .player-page {
-    padding-bottom: 100px; /* place pour la barre du bas */
-  }
-  .player-nav {
-    position: fixed;
-    z-index: 40;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    height: 68px;
-    padding: 0;
-    border: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 0;
-  }
-  .player-nav a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    border-radius: 0;
-    font-size: 11px;
-    padding: 0;
-  }
-  .player-nav a.active {
-    background: none;
-    color: var(--gold-text);
-  }
-  .player-callout,
+  .hero-callout,
   .response-hero {
     padding: 24px;
   }
@@ -825,10 +892,6 @@ select.field__input {
   .answer {
     flex-direction: row;
     min-height: 56px;
-  }
-  .convocation-card {
-    flex-wrap: wrap;
-    gap: 12px;
   }
 }
 
@@ -1196,7 +1259,8 @@ select.field__input {
 
 /* ---------- Tablette et téléphone ---------- */
 @media (max-width: 1100px) {
-  .home-grid {
+  .home-grid,
+  .player-grid {
     grid-template-columns: 1fr;
   }
 }
