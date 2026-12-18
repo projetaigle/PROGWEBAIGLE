@@ -1,0 +1,92 @@
+Article:
+    type: object
+    properties:
+        id: { type: integer }
+        titre: { type: string }
+        resume: { type: string }
+        contenu: { type: string }
+        statut: { 
+            type: string, 
+            enum: [BROUILLON, EN_ATTENTE, PUBLIE, ARCHIVE] 
+        }
+        motif_correction: { 
+            type: string, 
+            nullable: true, 
+            description: Renseigné quand l'article est renvoyé en correction 
+        }
+        date_creation: { 
+            type: string, 
+            format: date-time 
+        }
+        date_modification: { 
+            type: string, 
+            format: date-time 
+        }
+        date_publication: { 
+            type: string, 
+            format: date-time, 
+            nullable: true 
+        }
+        date_validation: { 
+            type: string, 
+            format: date-time, 
+            nullable: true 
+        }
+        categorie_id: { 
+            type: integer 
+        }
+        auteur:
+            type: object
+            properties:
+                id: { 
+                    type: integer 
+                }
+                prenom: { 
+                    type: string 
+                }
+        validateur_id: { 
+            type: integer,
+            nullable: true, 
+            description: Administrateur ayant validé (visible des rédacteurs/admins uniquement) 
+        }
+        media_couverture:
+            nullable: true
+            allOf:
+                - $ref: './media.yaml#/Media'
+
+ArticleCreation:
+    type: object
+    required: [titre, resume, contenu, categorie_id]
+    properties:
+        titre: { type: string }
+        resume: { type: string }
+        contenu: { type: string }
+        categorie_id: { type: integer }
+
+ArticleModification:
+    type: object
+    properties:
+        titre: { type: string }
+        resume: { type: string }
+        contenu: { type: string }
+        categorie_id: { type: integer }
+
+ArticleStatut:
+    type: object
+    required: [statut]
+    properties:
+        statut: { type: string, enum: [BROUILLON, EN_ATTENTE, PUBLIE, ARCHIVE] }
+        motif_correction: { type: string, description: Obligatoire pour un renvoi en correction (EN_ATTENTE vers BROUILLON) }
+
+Illustration:
+    type: object
+    properties:
+        media: { $ref: './media.yaml#/Media' }
+        est_couverture: { type: boolean }
+        ordre: { type: integer }
+
+IllustrationInput:
+    type: object
+    properties:
+        est_couverture: { type: boolean, default: false }
+        ordre: { type: integer, default: 0 }

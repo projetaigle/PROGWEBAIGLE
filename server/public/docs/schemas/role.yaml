@@ -1,0 +1,12 @@
+Role:
+    type: object
+    properties:
+        id: { type: integer, example: 1 }
+        code: { type: string, example: EDUCATEUR }
+        libelle: { type: string, example: Éducateur }
+RoleInput:
+    type: object
+    required: [code, libelle]
+    properties:
+        code: { type: string, example: REDACTEUR }
+        libelle: { type: string, example: Rédacteur }

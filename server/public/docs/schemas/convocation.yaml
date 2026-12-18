@@ -1,0 +1,68 @@
+Convocation:
+    type: object
+    properties:
+        id: { type: integer }
+        type_evenement: { type: string, enum: [ENTRAINEMENT, MATCH] }
+        titre: { type: string }
+        lieu: { type: string }
+        date_debut: { type: string, format: date-time }
+        date_fin: { type: string, format: date-time }
+        date_limite_reponse: { type: string, format: date-time }
+        consignes: { type: string, nullable: true }
+        date_creation: { type: string, format: date-time }
+        date_modification: { type: string, format: date-time }
+        equipe_id: { type: integer }
+        createur_id: { type: integer, description: Entraîneur ayant créé la convocation }
+ConvocationCreation:
+    type: object
+    required: [type_evenement, titre, lieu, date_debut, date_fin, date_limite_reponse, equipe_id, joueuse_ids]
+    properties:
+        type_evenement: { type: string, enum: [ENTRAINEMENT, MATCH] }
+        titre: { type: string }
+        lieu: { type: string }
+        date_debut: { type: string, format: date-time }
+        date_fin: { type: string, format: date-time }
+        date_limite_reponse: { type: string, format: date-time }
+        consignes: { type: string, nullable: true }
+        equipe_id: { type: integer }
+        joueuse_ids:
+            type: array
+            minItems: 1
+            description: Joueuses convoquées (doivent appartenir à l'équipe)
+            items: { type: integer }
+ConvocationModification:
+    type: object
+    description: L'équipe n'est pas modifiable.
+    properties:
+        type_evenement: { type: string, enum: [ENTRAINEMENT, MATCH] }
+        titre: { type: string }
+        lieu: { type: string }
+        date_debut: { type: string, format: date-time }
+        date_fin: { type: string, format: date-time }
+        date_limite_reponse: { type: string, format: date-time }
+        consignes: { type: string, nullable: true }
+        joueuse_ids:
+            type: array
+            minItems: 1
+            description: Nouvelle liste des joueuses convoquées (remplace la précédente)
+            items: { type: integer }
+Reponse:
+    type: object
+    properties:
+        utilisateur:
+            type: object
+            properties:
+                id: { type: integer }
+                prenom: { type: string }
+                nom: { type: string }
+        statut_reponse: { type: string, enum: [SANS_REPONSE, PRESENTE, ABSENTE, A_CONFIRMER] }
+        commentaire: { type: string, nullable: true }
+        date_reponse: { type: string, format: date-time, nullable: true }
+        nb_relances: { type: integer, example: 0 }
+        date_derniere_relance: { type: string, format: date-time, nullable: true }
+ReponseSaisie:
+    type: object
+    required: [statut_reponse]
+    properties:
+        statut_reponse: { type: string, enum: [PRESENTE, ABSENTE, A_CONFIRMER] }
+        commentaire: { type: string, nullable: true }

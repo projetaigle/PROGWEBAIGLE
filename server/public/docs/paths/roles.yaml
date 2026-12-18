@@ -1,0 +1,81 @@
+collection:
+    get:
+        tags: [Rôles]
+        summary: Lister les rôles
+        description: Admin uniquement.
+        responses:
+            '200':
+                description: Liste des rôles
+                content:
+                    application/json:
+                        schema:
+                            type: array
+                            items: { $ref: '../schemas/role.yaml#/Role' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+    post:
+        tags: [Rôles]
+        summary: Créer un rôle
+        description: Admin uniquement.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/role.yaml#/RoleInput' }
+        responses:
+            '201':
+                description: Rôle créé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/role.yaml#/Role' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+
+item:
+    parameters:
+        - $ref: '../common/parameters.yaml#/Id'
+    get:
+        tags: [Rôles]
+        summary: Détail d'un rôle
+        description: Admin uniquement.
+        responses:
+            '200':
+                description: Rôle trouvé
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/role.yaml#/Role' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+    patch:
+        tags: [Rôles]
+        summary: Modifier un rôle
+        description: Admin uniquement.
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema: { $ref: '../schemas/role.yaml#/RoleInput' }
+        responses:
+            '200':
+                description: Rôle modifié
+                content:
+                    application/json:
+                        schema: { $ref: '../schemas/role.yaml#/Role' }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }
+            '422': { $ref: '../common/responses.yaml#/Invalide' }
+    delete:
+        tags: [Rôles]
+        summary: Supprimer un rôle
+        description: Admin uniquement. Refusé si le rôle est encore attribué à des utilisateurs.
+        responses:
+            '204': { description: Rôle supprimé }
+            '401': { $ref: '../common/responses.yaml#/NonAuthentifie' }
+            '403': { $ref: '../common/responses.yaml#/Interdit' }
+            '404': { $ref: '../common/responses.yaml#/Introuvable' }
+            '409': { $ref: '../common/responses.yaml#/Conflit' }

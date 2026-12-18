@@ -83,6 +83,14 @@ jobs:
         if: steps.detect.outputs.present == 'true'
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Format (PHP-CS-Fixer)
+        if: steps.detect.outputs.present == 'true'
+        run: vendor/bin/php-cs-fixer check --diff
+
+      - name: Analyse statique (PHPStan)
+        if: steps.detect.outputs.present == 'true'
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
       - name: Lint de la syntaxe PHP
         if: steps.detect.outputs.present == 'true'
         run: find src -name '*.php' -print0 | xargs -0 -n1 php -l
