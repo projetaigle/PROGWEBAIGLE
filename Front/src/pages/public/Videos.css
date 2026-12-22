@@ -146,7 +146,7 @@
   width: 100%;
   color: white;
 }
-.video-cover video {
+.video-cover img {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -210,13 +210,25 @@
     sans-serif;
 }
 .media-dialog .video-cover,
+.media-dialog .MuiDialog-paper > iframe,
 .media-dialog .MuiDialog-paper > video {
   aspect-ratio: 5/3;
   width: 100%;
   border: 0;
   flex: none;
 }
-.media-dialog .video-cover video {
+.photo-navigation {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.photo-navigation .MuiButton-root {
+  color: var(--navy);
+  text-transform: none;
+  min-height: 44px;
+}
+.media-dialog .video-cover img {
   opacity: 0.86;
 }
 .media-dialog .play {
@@ -224,7 +236,8 @@
   height: 72px;
 }
 .media-dialog .MuiDialog-paper > img {
-  max-height: 70vh;
+  max-height: 58dvh;
+  flex: none;
   object-fit: contain;
   background: #071929;
 }

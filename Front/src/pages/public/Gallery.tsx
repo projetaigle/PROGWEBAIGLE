@@ -9,10 +9,10 @@ type TabName = 'photos' | 'videos'
 export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabName }) {
   const [tab, setTab] = useState(initialTab)
   const [filter, setFilter] = useState('Tout')
-  const [selected, setSelected] = useState<Media | null>(null)
+  const [index, setIndex] = useState<number | null>(null)
   const showPhotos = tab === 'photos'
   // Only photos use category filters.
-  const items = showPhotos
+  const items: Media[] = showPhotos
     ? photos.filter((photo) => filter === 'Tout' || photo.categorie === filter)
     : videos
 
@@ -49,24 +49,17 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
             </div>
           )}
           <div className={showPhotos ? 'photo-grid' : 'video-grid'}>
-            {items.map((item) => (
+            {items.map((item, position) => (
               <ButtonBase
                 key={item.src}
                 className="media-card"
                 aria-haspopup="dialog"
-                onClick={() => setSelected(item)}
+                onClick={() => setIndex(position)}
               >
                 {'duree' in item ? (
                   <>
                     <span className="video-cover">
-                      {/* Show a frame from the local clip without starting playback. */}
-                      <video
-                        muted
-                        playsInline
-                        preload="metadata"
-                        aria-hidden="true"
-                        src={item.src + '#t=1'}
-                      />
+                      <img loading="lazy" src={item.poster} alt="" />
                       <span className="play" aria-hidden>
                         ▶
                       </span>
@@ -77,6 +70,7 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
                         {item.categorie} · {item.duree}
                       </strong>
                       <span className="video-title">{item.titre}</span>
+                      <span>{item.description}</span>
                       <b>Regarder&ensp;→</b>
                     </span>
                   </>
@@ -92,7 +86,13 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
         </div>
       </div>
       {/* Unmount the player on close to stop playback. */}
-      {selected && <Lightbox media={selected} onClose={() => setSelected(null)} />}
+      {index !== null && (
+        <Lightbox
+          media={items[index]}
+          onClose={() => setIndex(null)}
+          onMove={(step) => setIndex((index + step + items.length) % items.length)}
+        />
+      )}
     </Box>
   )
 }
