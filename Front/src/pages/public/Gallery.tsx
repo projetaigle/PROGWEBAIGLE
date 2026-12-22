@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Box, Button, ButtonBase, Tab, Tabs } from '@mui/material'
 import Lightbox from '../../components/common/Lightbox'
-import { photos, videos, type Media } from '../../data/mockData'
+import { useLibrary, youtubeId } from '../../data/mediaLibrary'
+import { videos, type Media } from '../../data/mockData'
 import './Videos.css'
 
 type TabName = 'photos' | 'videos'
@@ -11,10 +12,44 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
   const [filter, setFilter] = useState('Tout')
   const [index, setIndex] = useState<number | null>(null)
   const showPhotos = tab === 'photos'
+  const { items: rows, albums, error, busy } = useLibrary()
+  const [urls, setUrls] = useState<Map<number, string>>(new Map())
+  useEffect(() => {
+    // Object URLs only live for this visit; IndexedDB retains the original files.
+    const files = new Map<number, string>()
+    for (const row of rows)
+      if (typeof row.source !== 'string') files.set(row.id, URL.createObjectURL(row.source))
+    if (files.size) queueMicrotask(() => setUrls(files))
+    return () => files.forEach((url) => URL.revokeObjectURL(url))
+  }, [rows])
+  // Wait for the saved library before exposing cards that could change position.
+  const media = (busy ? [] : rows).map((row): Media & { id: number } => {
+    const src = typeof row.source === 'string' ? row.source : (urls.get(row.id) ?? '')
+    const common = { id: row.id, src, titre: row.title }
+    if (row.kind === 'Photo')
+      return {
+        ...common,
+        alt: row.alt,
+        legende: row.caption,
+        credit: row.credit,
+        categorie: row.album,
+      }
+    const demo = videos.find((v) => v.src === src)
+    return {
+      ...common,
+      description: row.caption,
+      categorie: row.youtube ? 'YouTube' : (demo?.categorie ?? 'Vidéo'),
+      duree: demo?.duree ?? '',
+      poster: demo?.poster ?? '',
+      youtubeId: row.youtube ? youtubeId(row.youtube) : demo?.youtubeId,
+    }
+  })
   // Only photos use category filters.
-  const items: Media[] = showPhotos
-    ? photos.filter((photo) => filter === 'Tout' || photo.categorie === filter)
-    : videos
+  const items = media.filter((item) =>
+    showPhotos
+      ? 'alt' in item && (filter === 'Tout' || item.categorie === filter)
+      : 'duree' in item,
+  )
 
   return (
     <Box component="main" className="gallery">
@@ -37,8 +72,9 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
         <div role="tabpanel" id="gallery-panel" aria-labelledby={'tab-' + tab}>
           {showPhotos && (
             <div className="gallery-filters">
-              {['Tout', 'Matchs', 'Entraînements', 'Vie du club'].map((label) => (
+              {['Tout', ...albums].map((label) => (
                 <Button
+                  sx={{ overflowWrap: 'anywhere' }}
                   key={label}
                   aria-pressed={filter === label}
                   onClick={() => setFilter(label)}
@@ -48,10 +84,15 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
               ))}
             </div>
           )}
+          {busy && <p role="status">Chargement de la galerie…</p>}
+          {error && <p role="alert">{error}</p>}
+          {!busy && !items.length && (
+            <p role="status">Cet album ne contient pas encore de photos.</p>
+          )}
           <div className={showPhotos ? 'photo-grid' : 'video-grid'}>
             {items.map((item, position) => (
               <ButtonBase
-                key={item.src}
+                key={item.id}
                 className="media-card"
                 aria-haspopup="dialog"
                 onClick={() => setIndex(position)}
@@ -59,7 +100,7 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
                 {'duree' in item ? (
                   <>
                     <span className="video-cover">
-                      <img loading="lazy" src={item.poster} alt="" />
+                      {item.poster && <img loading="lazy" src={item.poster} alt="" />}
                       <span className="play" aria-hidden>
                         ▶
                       </span>
@@ -67,7 +108,8 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
                     </span>
                     <span className="video-info">
                       <strong>
-                        {item.categorie} · {item.duree}
+                        {item.categorie}
+                        {item.duree && ' · ' + item.duree}
                       </strong>
                       <span className="video-title">{item.titre}</span>
                       <span>{item.description}</span>
@@ -76,7 +118,7 @@ export default function Gallery({ initialTab = 'photos' }: { initialTab?: TabNam
                   </>
                 ) : (
                   <>
-                    <img loading="lazy" src={item.src} alt={item.alt} />
+                    <img loading="lazy" src={item.src || undefined} alt={item.alt} />
                     <b>{item.titre}</b>
                   </>
                 )}

@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { photos, videos } from '../../../data/mockData'
 
+import { empty, useLibrary, youtubeId, type Item, type Kind } from '../../../data/mediaLibrary'
 const navy = '#0B2A4A'
 const gold = '#D4A84A'
 const pale = '#eff5f8'
@@ -58,52 +59,6 @@ const choice = (active: boolean) => ({
   borderRadius: '3px',
 })
 
-type Kind = 'Photo' | 'Vidéo'
-type Item = {
-  id: number
-  kind: Kind
-  source: string | File
-  title: string
-  alt: string
-  caption: string
-  credit: string
-}
-const empty: Item = {
-  id: 0,
-  kind: 'Photo',
-  source: '',
-  title: '',
-  alt: '',
-  caption: '',
-  credit: '',
-}
-// Use the same files as the public gallery for the three demo rows.
-const initial: Item[] = [
-  {
-    ...empty,
-    id: 1,
-    source: photos[0].src,
-    title: 'Le cercle d’avant-match',
-    caption: 'Derniers encouragements avant le coup d’envoi.',
-    credit: 'Studio Aiglonnes (fictif)',
-    alt: photos[0].alt,
-  },
-  {
-    ...empty,
-    id: 2,
-    source: photos[2].src,
-    title: 'Entraînement des Seniors R1',
-    caption: 'Atelier de passes en mouvement.',
-    alt: photos[2].alt,
-  },
-  {
-    ...empty,
-    id: 3,
-    kind: 'Vidéo',
-    source: videos[0].src,
-    title: 'Dans les coulisses des Aiglonnes',
-  },
-]
 // The API only accepts external videos. These video limits are for local demos.
 const rules = {
   Photo: { types: ['image/jpeg', 'image/png', 'image/webp'], formats: 'JPG, PNG, WebP', max: 5 },
@@ -174,7 +129,9 @@ function Preview({
         },
       }}
     >
-      {!source ? (
+      {item.youtube ? (
+        <b>YouTube</b>
+      ) : !source ? (
         <Stack sx={{ alignItems: 'center', gap: 1 }}>
           <Icon name={kind} />
           {kind === 'Photo' ? 'Aperçu de la photo' : 'Aperçu de la vidéo'}
@@ -198,7 +155,8 @@ function Preview({
             controls={large}
             muted={!large}
             playsInline
-            preload="metadata"
+            poster={videos.find((video) => video.src === source)?.poster}
+            preload={large || typeof source !== 'string' ? 'metadata' : 'none'}
             onLoadedMetadata={onReady}
             onError={onInvalid}
           />
@@ -215,10 +173,16 @@ function Preview({
 
 function Editor({
   item,
+  albums,
+  busy,
+  storageError,
   close,
   save,
 }: {
   item: Item
+  albums: string[]
+  busy: boolean
+  storageError: string
   close: () => void
   save: (value: Item) => void
 }) {
@@ -228,6 +192,7 @@ function Editor({
   const [submitted, setSubmitted] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const photo = draft.kind === 'Photo'
+  const linked = draft.youtube !== undefined
   const rule = rules[draft.kind]
   function selectFile(file: File) {
     let message = ''
@@ -244,7 +209,8 @@ function Editor({
     event.preventDefault()
     if (pending) return
     setSubmitted(true)
-    if (error || !draft.source) {
+    if (linked && !youtubeId(draft.youtube ?? '')) return
+    if (!linked && (error || !draft.source)) {
       setError(error || 'Choisissez un fichier.')
       input.current?.focus()
       return
@@ -341,71 +307,139 @@ function Editor({
               </RadioGroup>
             </Box>
             <Stack sx={{ gap: 1 }}>
-              <label htmlFor="media-file">Choisir un fichier</label>
-              <Box
-                component="input"
-                type="file"
-                key={draft.kind}
-                ref={input}
-                id="media-file"
-                aria-describedby="file-rule file-error"
-                aria-invalid={!!error}
-                accept={rule.types.join(',')}
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) selectFile(file)
-                }}
-                sx={{
-                  border,
-                  p: 1.5,
-                  width: '100%',
-                  font: 'inherit',
-                  '&::file-selector-button': {
-                    border: 0,
-                    bgcolor: pale,
-                    p: 1,
-                    color: navy,
-                    font: 'inherit',
-                    cursor: 'pointer',
-                  },
-                }}
-              />
-              <small id="file-rule">
-                {rule.formats} · {rule.max} Mo max. {photo ? '' : '(limite de démonstration)'}
-              </small>
-              <Button
-                sx={{ bgcolor: pale, alignSelf: 'start' }}
-                onClick={() => {
-                  if (input.current) input.current.value = ''
-                  setPending(false)
-                  setError('')
-                  setDraft({ ...draft, source: photo ? photos[2].src : videos[0].src })
-                }}
-              >
-                Utiliser une {photo ? 'photo' : 'vidéo'} de démo
-              </Button>
-              <Box
-                component="details"
-                sx={{ bgcolor: pale, p: 1.4, '& summary': { cursor: 'pointer', fontWeight: 600 } }}
-              >
-                <summary>Tester un fichier refusé</summary>
-                <Button
-                  onClick={() => selectFile(new File(['test'], 'test.txt', { type: 'text/plain' }))}
-                >
-                  Fichier texte (.txt)
-                </Button>
-              </Box>
-              <div id="file-error">{error && <Alert severity="error">{error}</Alert>}</div>
-              <Preview
-                item={draft}
-                large
-                onReady={() => setPending(false)}
-                onInvalid={() => {
-                  setPending(false)
-                  setError('Fichier illisible ou endommagé. Choisissez un autre fichier.')
-                }}
-              />
+              {!photo && (
+                <Stack direction="row" sx={{ gap: 1 }}>
+                  {['Fichier', 'Lien YouTube'].map((label, i) => (
+                    <Button
+                      key={label}
+                      aria-pressed={linked === !!i}
+                      sx={choice(linked === !!i)}
+                      onClick={() => {
+                        if (linked === !!i) return
+                        setDraft({ ...draft, source: '', youtube: i ? '' : undefined })
+                        setPending(false)
+                        setError('')
+                        setSubmitted(false)
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </Stack>
+              )}
+              {linked ? (
+                <TextField
+                  required
+                  label="URL YouTube"
+                  type="url"
+                  value={draft.youtube}
+                  placeholder="https://youtu.be/…"
+                  onChange={(e) => setDraft({ ...draft, youtube: e.target.value.trim() })}
+                  error={submitted && !youtubeId(draft.youtube ?? '')}
+                  helperText={
+                    submitted && !youtubeId(draft.youtube ?? '')
+                      ? 'Saisissez un lien vidéo YouTube HTTPS valide.'
+                      : 'Lien de partage, vidéo classique ou Short.'
+                  }
+                />
+              ) : (
+                <>
+                  <label htmlFor="media-file">Choisir un fichier</label>
+                  <Box
+                    component="input"
+                    type="file"
+                    key={draft.kind}
+                    ref={input}
+                    id="media-file"
+                    aria-describedby="file-rule file-error"
+                    aria-invalid={!!error}
+                    accept={rule.types.join(',')}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) selectFile(file)
+                    }}
+                    sx={{
+                      border,
+                      p: 1.5,
+                      width: '100%',
+                      font: 'inherit',
+                      '&::file-selector-button': {
+                        border: 0,
+                        bgcolor: pale,
+                        p: 1,
+                        color: navy,
+                        font: 'inherit',
+                        cursor: 'pointer',
+                      },
+                    }}
+                  />
+                  <small id="file-rule">
+                    {rule.formats} · {rule.max} Mo max. {photo ? '' : '(limite de démonstration)'}
+                  </small>
+                  <Button
+                    sx={{ bgcolor: pale, alignSelf: 'start' }}
+                    onClick={() => {
+                      if (input.current) input.current.value = ''
+                      setPending(false)
+                      setError('')
+                      setDraft({ ...draft, source: photo ? photos[2].src : videos[0].src })
+                    }}
+                  >
+                    Utiliser une {photo ? 'photo' : 'vidéo'} de démo
+                  </Button>
+                  <Box
+                    component="details"
+                    sx={{
+                      bgcolor: pale,
+                      p: 1.4,
+                      '& summary': { cursor: 'pointer', fontWeight: 600 },
+                    }}
+                  >
+                    <summary>Tester un fichier refusé</summary>
+                    <Button
+                      onClick={() =>
+                        selectFile(new File(['test'], 'test.txt', { type: 'text/plain' }))
+                      }
+                    >
+                      Fichier texte (.txt)
+                    </Button>
+                  </Box>
+                  <div id="file-error">{error && <Alert severity="error">{error}</Alert>}</div>
+                  <Preview
+                    item={draft}
+                    large
+                    onReady={() => setPending(false)}
+                    onInvalid={() => {
+                      setPending(false)
+                      setError('Fichier illisible ou endommagé. Choisissez un autre fichier.')
+                    }}
+                  />
+                </>
+              )}
             </Stack>
+            {storageError && <Alert severity="error">{storageError}</Alert>}
+            {photo && (
+              <Box component="label">
+                Album
+                <select
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    padding: 12,
+                    marginTop: 8,
+                    border: '1px solid #cad6df',
+                    color: navy,
+                  }}
+                  value={draft.album}
+                  onChange={(e) => setDraft({ ...draft, album: e.target.value })}
+                >
+                  <option value="">Sans album</option>
+                  {albums.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </Box>
+            )}
             {field('title', 'Titre')}
             {photo && field('alt', 'Texte alternatif')}
             {field('caption', 'Légende')}
@@ -416,7 +450,7 @@ function Editor({
           <Button sx={{ bgcolor: pale }} onClick={close}>
             Annuler
           </Button>
-          <Button disabled={pending} type="submit" sx={primary}>
+          <Button disabled={pending || busy} type="submit" sx={primary}>
             <span aria-hidden>✓&ensp;</span>Enregistrer
           </Button>
         </DialogActions>
@@ -426,7 +460,32 @@ function Editor({
 }
 
 export default function Media() {
-  const [items, setItems] = useState(initial)
+  const { items, albums, error, busy, commit } = useLibrary()
+  const [manage, setManage] = useState(false)
+  const [album, setAlbum] = useState('')
+  const [name, setName] = useState('')
+  const [removing, setRemoving] = useState(false)
+  const clean = name.trim()
+  const duplicate = ['Tout', 'Sans album', ...albums.filter((a) => a !== album)].some(
+    (a) => a.toLowerCase() === clean.toLowerCase(),
+  )
+  async function updateAlbum() {
+    const replacement = removing ? '' : clean
+    if (!removing && (!clean || duplicate)) return
+    const next = album
+      ? albums.map((a) => (a === album ? replacement : a)).filter(Boolean)
+      : [...albums, clean]
+    const rows = album
+      ? items.map((row) => (row.album === album ? { ...row, album: replacement } : row))
+      : items
+    if (await commit({ albums: next, items: rows })) {
+      setNotice(removing ? 'Album supprimé' : album ? 'Album renommé' : 'Album créé')
+      setAlbum('')
+      setName('')
+      setRemoving(false)
+      setManage(false)
+    }
+  }
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('Tous les médias')
   const [editing, setEditing] = useState<Item | null>(null)
@@ -436,13 +495,11 @@ export default function Media() {
       (filter === 'Tous les médias' || filter === item.kind + 's') &&
       item.title.toLowerCase().includes(query.trim().toLowerCase()),
   )
-  function save(item: Item) {
-    // Keep edits local until the media API is available.
-    setItems((rows) =>
-      item.id
-        ? rows.map((row) => (row.id === item.id ? item : row))
-        : [{ ...item, id: rows.length + 1 }, ...rows],
-    )
+  async function save(item: Item) {
+    const rows = item.id
+      ? items.map((row) => (row.id === item.id ? item : row))
+      : [{ ...item, id: items.length + 1 }, ...items]
+    if (!(await commit({ items: rows, albums }))) return
     setQuery('')
     setFilter(item.kind + 's')
     setNotice(item.id ? 'Média modifié' : 'Média ajouté')
@@ -490,19 +547,108 @@ export default function Media() {
             Gestion des médias
           </Typography>
           <Box sx={{ color: '#536579' }}>
-            Retrouvez les photos et vidéos de démonstration du club.
+            Les médias enregistrés apparaissent dans la galerie de ce navigateur après rechargement.
           </Box>
         </Box>
-        <Button
-          sx={{ ...primary, boxShadow: 2, px: 3 }}
-          onClick={() => {
-            setNotice('')
-            setEditing(empty)
-          }}
-        >
-          <span aria-hidden>＋&ensp;</span>Ajouter un média
-        </Button>
+        <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+          <Button
+            sx={{ bgcolor: pale }}
+            disabled={busy}
+            onClick={() => {
+              setManage(true)
+              setAlbum('')
+              setName('')
+              setRemoving(false)
+              setNotice('')
+            }}
+          >
+            Gérer les albums
+          </Button>
+          <Button
+            disabled={busy}
+            sx={{ ...primary, boxShadow: 2, px: 3 }}
+            onClick={() => {
+              setNotice('')
+              setEditing(empty)
+            }}
+          >
+            <span aria-hidden>＋&ensp;</span>Ajouter un média
+          </Button>
+        </Stack>
       </Stack>
+      {manage && (
+        <Dialog
+          open
+          fullWidth
+          maxWidth="xs"
+          onClose={() => setManage(false)}
+          slotProps={{ paper: { sx: styles } }}
+        >
+          <DialogTitle>Gérer les albums</DialogTitle>
+          <DialogContent dividers>
+            <Stack spacing={2}>
+              {error && <Alert severity="error">{error}</Alert>}
+              {removing ? (
+                <Alert severity="warning">
+                  Supprimer « {album} » ? Les photos resteront dans la galerie, sans album.
+                </Alert>
+              ) : (
+                <>
+                  <Box component="label">
+                    Album à modifier
+                    <select
+                      style={{
+                        width: '100%',
+                        padding: 12,
+                        marginTop: 8,
+                        border: '1px solid #cad6df',
+                        color: navy,
+                      }}
+                      value={album}
+                      onChange={(e) => {
+                        setAlbum(e.target.value)
+                        setName(e.target.value)
+                      }}
+                    >
+                      <option value="">Nouvel album</option>
+                      {albums.map((a) => (
+                        <option key={a}>{a}</option>
+                      ))}
+                    </select>
+                  </Box>
+                  <TextField
+                    label="Nom de l’album"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    error={duplicate}
+                    helperText={duplicate ? 'Ce nom est déjà utilisé ou réservé.' : ''}
+                    slotProps={{ htmlInput: { maxLength: 60 } }}
+                  />
+                  {album && (
+                    <Button color="error" onClick={() => setRemoving(true)}>
+                      Supprimer l’album
+                    </Button>
+                  )}
+                </>
+              )}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => (removing ? setRemoving(false) : setManage(false))}>
+              Annuler
+            </Button>
+            <Button
+              disabled={busy || (!removing && (!clean || duplicate || clean === album))}
+              sx={primary}
+              onClick={updateAlbum}
+            >
+              {removing ? 'Confirmer la suppression' : album ? 'Renommer' : 'Créer l’album'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+      {error && !editing && !manage && <Alert severity="error">{error}</Alert>}
       {notice && (
         <Alert role="status" severity="success" sx={{ mb: 2 }}>
           {notice}
@@ -586,6 +732,8 @@ export default function Media() {
             <Preview item={item} />
             <Stack sx={{ gap: 0.5, overflowWrap: 'anywhere' }}>
               <b>{item.title}</b>
+              {item.album && <small>Album : {item.album}</small>}
+              {item.youtube && <small>{item.youtube}</small>}
               {item.caption && <small>{item.caption}</small>}
               {item.credit && <small>Crédit : {item.credit}</small>}
               {item.alt && <small>Texte alternatif : {item.alt}</small>}
@@ -604,6 +752,7 @@ export default function Media() {
               <Icon name={item.kind} /> {item.kind}
             </Box>
             <Button
+              disabled={busy}
               aria-label={'Modifier ' + item.title}
               sx={{ justifySelf: 'end', bgcolor: pale }}
               onClick={() => {
@@ -616,7 +765,16 @@ export default function Media() {
           </Box>
         ))}
       </Box>
-      {editing && <Editor item={editing} close={() => setEditing(null)} save={save} />}
+      {editing && (
+        <Editor
+          albums={albums}
+          busy={busy}
+          storageError={error}
+          item={editing}
+          close={() => setEditing(null)}
+          save={save}
+        />
+      )}
     </Box>
   )
 }

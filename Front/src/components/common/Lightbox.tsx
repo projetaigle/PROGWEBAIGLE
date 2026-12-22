@@ -10,26 +10,30 @@ function Player({ media }: { media: Extract<Media, { duree: string }> }) {
   // Cross-origin frames cannot reliably report playback errors. Keep a local option visible.
   useEffect(() => {
     if (mode !== 'external') return
-    const fallback = () => setMode('local')
+    const fallback = () => setMode(media.src ? 'local' : 'error')
     window.addEventListener('offline', fallback)
     return () => window.removeEventListener('offline', fallback)
-  }, [mode])
+  }, [mode, media.src])
 
   if (mode === 'cover')
     return (
       <ButtonBase
         className="video-cover"
         aria-label="Lire la vidéo"
-        onClick={() => setMode(external && navigator.onLine ? 'external' : 'local')}
+        onClick={() =>
+          setMode(external && navigator.onLine ? 'external' : media.src ? 'local' : 'error')
+        }
       >
-        <img src={media.poster} alt="" />
+        {media.poster && <img src={media.poster} alt="" />}
         <span className="play" aria-hidden>
           ▶
         </span>
-        <span className="preview-time" aria-hidden>
-          ▶<span />
-          00:00 / {media.duree}
-        </span>
+        {media.duree && (
+          <span className="preview-time" aria-hidden>
+            ▶<span />
+            00:00 / {media.duree}
+          </span>
+        )}
       </ButtonBase>
     )
   if (mode === 'external')
@@ -41,7 +45,20 @@ function Player({ media }: { media: Extract<Media, { duree: string }> }) {
           allowFullScreen
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`}
         />
-        <Button onClick={() => setMode('local')}>Lecture impossible ? Lire la vidéo locale</Button>
+        {media.src ? (
+          <Button onClick={() => setMode('local')}>
+            Lecture impossible ? Lire la vidéo locale
+          </Button>
+        ) : (
+          <Button
+            component="a"
+            href={'https://www.youtube.com/watch?v=' + id}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Lecture impossible ? Ouvrir sur YouTube
+          </Button>
+        )}
       </>
     )
   if (mode === 'error')
@@ -101,7 +118,8 @@ export default function Lightbox({
       <div className="video-info" aria-live="polite">
         {video && (
           <strong>
-            {media.categorie} · {media.duree}
+            {media.categorie}
+            {media.duree && ' · ' + media.duree}
           </strong>
         )}
         <div id="media-title" className={video ? 'video-title' : ''}>
@@ -112,7 +130,7 @@ export default function Lightbox({
         ) : (
           <>
             <span>{media.legende}</span>
-            <small>Crédit : {media.credit}</small>
+            {media.credit && <small>Crédit : {media.credit}</small>}
             <div className="photo-navigation">
               <Button onClick={() => onMove(-1)}>← Précédente</Button>
               <Button onClick={() => onMove(1)}>Suivante →</Button>
